@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user1_id')->constrained('users')->onDelete('cascade'); // utilisateur 1
             $table->foreignId('user2_id')->constrained('users')->onDelete('cascade'); // utilisateur 2
-            $table->string('status')->default('pending'); // pending, accepted, finished
+            $table->string('status')->default('en attente'); // pending, accepted, finished
             $table->timestamps();
         });
     }

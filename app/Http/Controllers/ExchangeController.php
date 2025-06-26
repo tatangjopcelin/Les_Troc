@@ -10,19 +10,48 @@ class ExchangeController extends Controller
     // GET /api/exchanges
     public function index()
     {
-        return response()->json(Exchange::with(['user1', 'user2', 'messages', 'points'])->get(), 200);
+        $userId = auth()->id();
+
+        $exchanges = Exchange::with(['user1', 'user2', 'messages', 'points'])
+            ->where('user1_id', $userId)
+            ->orWhere('user2_id', $userId)
+            ->get();
+
+        return response()->json($exchanges, 200);
     }
 
     // POST /api/exchanges
     public function store(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
-            'user1_id' => 'required|exists:users,id',
             'user2_id' => 'required|exists:users,id',
-            'status' => 'in:pending,accepted,finished',
+            'status' => 'nullable|in:en attente,accepté,terminé',
         ]);
 
-        $exchange = Exchange::create($validated);
+        if ($userId == $validated['user2_id']) {
+            return response()->json(['message' => 'Vous ne pouvez pas créer un échange avec vous-même'], 422);
+        }
+
+        // Vérifier si un échange existe déjà (dans un sens ou dans l'autre)
+        $existing = Exchange::where(function ($query) use ($userId, $validated) {
+            $query->where('user1_id', $userId)
+                ->where('user2_id', $validated['user2_id']);
+        })->orWhere(function ($query) use ($userId, $validated) {
+            $query->where('user1_id', $validated['user2_id'])
+                ->where('user2_id', $userId);
+        })->first();
+
+        if ($existing) {
+            return response()->json(['message' => 'Un échange entre ces utilisateurs existe déjà.'], 409);
+        }
+
+        $exchange = Exchange::create([
+            'user1_id' => $userId,
+            'user2_id' => $validated['user2_id'],
+            'status' => $validated['status'] ?? 'en attente',
+        ]);
 
         return response()->json($exchange, 201);
     }
@@ -34,6 +63,12 @@ class ExchangeController extends Controller
 
         if (!$exchange) {
             return response()->json(['message' => 'Exchange not found'], 404);
+        }
+
+        $userId = auth()->id();
+
+        if ($exchange->user1_id !== $userId && $exchange->user2_id !== $userId) {
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         return response()->json($exchange);
@@ -48,8 +83,14 @@ class ExchangeController extends Controller
             return response()->json(['message' => 'Exchange not found'], 404);
         }
 
+        $userId = auth()->id();
+
+        if ($exchange->user1_id !== $userId && $exchange->user2_id !== $userId) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $validated = $request->validate([
-            'status' => 'in:pending,accepted,finished',
+            'status' => 'in:en attente,accepté,terminé',
         ]);
 
         $exchange->update($validated);
@@ -64,6 +105,12 @@ class ExchangeController extends Controller
 
         if (!$exchange) {
             return response()->json(['message' => 'Exchange not found'], 404);
+        }
+
+        $userId = auth()->id();
+
+        if ($exchange->user1_id !== $userId && $exchange->user2_id !== $userId) {
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         $exchange->delete();

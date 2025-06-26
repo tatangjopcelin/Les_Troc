@@ -8,6 +8,7 @@ use App\Http\Controllers\ExchangeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PointController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SearchController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -29,9 +30,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::delete('/user/competences', [UserCompetenceController::class, 'destroy']);
     Route::put('/user/competences', [UserCompetenceController::class, 'update']);
 
+
+    Route::get('/search', [SearchController::class, 'search']);
+
+
+
     // Autres ressources
     Route::apiResource('competences', CompetenceController::class);
     Route::apiResource('exchanges', ExchangeController::class);
     Route::apiResource('messages', MessageController::class);
     Route::apiResource('points', PointController::class);
 });
+

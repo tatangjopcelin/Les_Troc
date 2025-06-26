@@ -13,6 +13,7 @@ class Message extends Model
         'exchange_id',
         'user_id',
         'content',
+        'file_path',
     ];
 
     public function exchange() {

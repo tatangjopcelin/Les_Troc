@@ -2,33 +2,19 @@
 
 namespace App\Exceptions;
 
-use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Auth\AuthenticationException;
-use Throwable;
 
-class Handler extends ExceptionHandler
+class Handler
 {
-    protected $dontFlash = [
-        'current_password',
-        'password',
-        'password_confirmation',
-    ];
-
-    protected function unauthenticated($request, AuthenticationException $exception)
+    public function unauthenticated($request, AuthenticationException $exception)
     {
-        // Si c'est une requête JSON (API), renvoyer un message JSON 401
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Non authentifié'], 401);
+            return response()->json([
+                'message' => 'Connexion expirée ou utilisateur introuvable. Veuillez vous reconnecter.'
+            ], 401); // 401 = Unauthorized
         }
 
-        // Sinon, on renvoie aussi une réponse JSON (pas de redirection vers login)
-        return response()->json(['message' => 'Non authentifié (requête non JSON)'], 401);
-    }
-
-    public function register(): void
-    {
-        $this->reportable(function (Throwable $e) {
-            //
-        });
+        // Pour les requêtes web classiques, si jamais tu en as
+        return redirect()->guest(route('login'));
     }
 }

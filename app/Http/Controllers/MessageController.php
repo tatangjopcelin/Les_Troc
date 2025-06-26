@@ -4,23 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MessageController extends Controller
 {
     // GET /api/messages
     public function index()
     {
-        return response()->json(Message::with(['exchange', 'user'])->get(), 200);
+        $userId = auth()->id();
+
+        $messages = Message::whereHas('exchange', function ($query) use ($userId) {
+            $query->where('user1_id', $userId)
+                  ->orWhere('user2_id', $userId);
+        })->with(['exchange', 'user'])->get();
+
+        return response()->json($messages);
     }
 
     // POST /api/messages
     public function store(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
             'exchange_id' => 'required|exists:exchanges,id',
-            'user_id' => 'required|exists:users,id',
-            'content' => 'required|string',
+            'content' => 'nullable|string',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
+
+        $exchange = \App\Models\Exchange::find($validated['exchange_id']);
+
+        if (! $exchange || ($exchange->user1_id !== $userId && $exchange->user2_id !== $userId)) {
+            return response()->json(['message' => 'Unauthorized to post in this exchange'], 403);
+        }
+
+        $validated['user_id'] = $userId;
+
+        if ($request->hasFile('file')) {
+            $path = $request->file('file')->store('messages_files', 'public');
+            $validated['file_path'] = $path;
+        }
 
         $message = Message::create($validated);
 
@@ -30,10 +53,18 @@ class MessageController extends Controller
     // GET /api/messages/{id}
     public function show($id)
     {
+        $userId = auth()->id();
         $message = Message::with(['exchange', 'user'])->find($id);
 
         if (!$message) {
             return response()->json(['message' => 'Message not found'], 404);
+        }
+
+        if (
+            $message->user_id !== $userId &&
+            ($message->exchange->user1_id !== $userId && $message->exchange->user2_id !== $userId)
+        ) {
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         return response()->json($message);
@@ -48,9 +79,23 @@ class MessageController extends Controller
             return response()->json(['message' => 'Message not found'], 404);
         }
 
+        if ($message->user_id !== auth()->id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $validated = $request->validate([
-            'content' => 'required|string',
+            'content' => 'nullable|string',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
+
+        if ($request->hasFile('file')) {
+            if ($message->file_path) {
+                Storage::disk('public')->delete($message->file_path);
+            }
+
+            $path = $request->file('file')->store('messages_files', 'public');
+            $validated['file_path'] = $path;
+        }
 
         $message->update($validated);
 
@@ -64,6 +109,14 @@ class MessageController extends Controller
 
         if (!$message) {
             return response()->json(['message' => 'Message not found'], 404);
+        }
+
+        if ($message->user_id !== auth()->id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        if ($message->file_path) {
+            Storage::disk('public')->delete($message->file_path);
         }
 
         $message->delete();
