@@ -9,6 +9,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PointController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\GroupController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -33,6 +34,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::get('/search', [SearchController::class, 'search']);
 
+    // Routes pour les groupes
+    Route::get('/groups', [GroupController::class, 'index']);
+    Route::get('/groups/{group}', [GroupController::class, 'show']);
+    Route::post('/groups', [GroupController::class, 'create']);
+    Route::post('/groups/invite/{group}', [GroupController::class, 'inviteUser']);
+    Route::post('/groups/remove/{group}', [GroupController::class, 'removeUser']);
+    Route::post('/groups/messages/{group}', [GroupController::class, 'sendMessage']);
+    Route::get('/groups/messages/{group}', [GroupController::class, 'listMessages']);
 
 
     // Autres ressources

@@ -7,18 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 
 class Group extends Model
 {
-    protected $fillable = ['name', 'creator_id'];
+    use HasFactory;
 
-    public function users() {
+    protected $fillable = ['name', 'user_id'];
+
+    // Les utilisateurs membres du groupe
+    public function users()
+    {
         return $this->belongsToMany(User::class);
     }
 
-    public function creator() {
-        return $this->belongsTo(User::class, 'creator_id');
+    // Le créateur du groupe
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function messages() {
+    // Les messages envoyés dans ce groupe
+    public function messages()
+    {
         return $this->hasMany(GroupMessage::class);
     }
 }
-

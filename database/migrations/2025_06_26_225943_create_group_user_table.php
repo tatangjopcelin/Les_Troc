@@ -6,24 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('group_users', function (Blueprint $table) {
-            $table->id();
+        Schema::create('group_user', function (Blueprint $table) {
             $table->foreignId('group_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->timestamps();
+            $table->primary(['group_id', 'user_id']); // Clé primaire composite
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('group_users');
+        Schema::dropIfExists('group_user');
     }
 };
