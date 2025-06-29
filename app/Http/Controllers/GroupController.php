@@ -5,6 +5,8 @@
  namespace App\Http\Controllers;
  use App\Models\Group;
 use App\Models\GroupMessage;
+use App\Notifications\NewMessageNotification;
+
 
 
 
@@ -98,30 +100,69 @@ class GroupController extends Controller
 
 
 
-    public function sendMessage(Request $request, Group $group)
-    {
-        $request->validate([
-            'message' => 'nullable|string',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf'
-        ]);
+    // public function sendMessage(Request $request, Group $group)
+    // {
+    //     $request->validate([
+    //         'message' => 'nullable|string',
+    //         'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf'
+    //     ]);
 
-        if (!$group->users->contains(auth()->id())) {
-            return response()->json(['error' => 'Vous n’êtes pas membre de ce groupe.'], 403);
-        }
+    //     if (!$group->users->contains(auth()->id())) {
+    //         return response()->json(['error' => 'Vous n’êtes pas membre de ce groupe.'], 403);
+    //     }
 
-        $path = $request->hasFile('attachment') 
-            ? $request->file('attachment')->store('attachments', 'public')
-            : null;
+    //     $path = $request->hasFile('attachment') 
+    //         ? $request->file('attachment')->store('attachments', 'public')
+    //         : null;
 
-        $message = GroupMessage::create([
-            'group_id' => $group->id,
-            'user_id' => auth()->id(),
-            'message' => $request->message,
-            'attachment' => $path,
-        ]);
+    //     $message = GroupMessage::create([
+    //         'group_id' => $group->id,
+    //         'user_id' => auth()->id(),
+    //         'message' => $request->message,
+    //         'attachment' => $path,
+    //     ]);
 
-        return response()->json($message);
+    //     return response()->json($message);
+    // }
+    
+   
+
+public function sendMessage(Request $request, Group $group)
+{
+    $request->validate([
+        'message' => 'nullable|string',
+        'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf'
+    ]);
+
+    // Vérifie si l'utilisateur est membre du groupe
+    if (!$group->users->contains(auth()->id())) {
+        return response()->json(['error' => 'Vous n’êtes pas membre de ce groupe.'], 403);
     }
+
+    // Gère la pièce jointe s'il y en a une
+    $path = $request->hasFile('attachment') 
+        ? $request->file('attachment')->store('attachments', 'public')
+        : null;
+
+    // Crée le message dans la base de données
+    $message = GroupMessage::create([
+        'group_id' => $group->id,
+        'user_id' => auth()->id(),
+        'message' => $request->message,
+        'attachment' => $path,
+    ]);
+
+    // 🔔 Envoie la notification à tous les membres du groupe sauf l'expéditeur
+    foreach ($group->users as $member) {
+        if ($member->id !== auth()->id()) {
+            $member->notify(new NewMessageNotification(auth()->user(), $request->message, true, $group->name));
+        }
+    }
+
+    return response()->json($message);
+}
+
+
 
     public function listMessages(Group $group)
     {

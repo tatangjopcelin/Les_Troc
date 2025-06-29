@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Notifications\NewMessageNotification;
+use App\Models\User;
+use App\Models\Exchange;
 
 class MessageController extends Controller
 {
@@ -46,6 +49,14 @@ class MessageController extends Controller
         }
 
         $message = Message::create($validated);
+
+        // 🟨 Envoi de la notification au destinataire
+    $receiverId = $exchange->user1_id === $userId ? $exchange->user2_id : $exchange->user1_id;
+    $receiver = User::find($receiverId);
+
+    if ($receiver) {
+        $receiver->notify(new NewMessageNotification(auth()->user(), $validated['content'], false));
+    }
 
         return response()->json($message, 201);
     }

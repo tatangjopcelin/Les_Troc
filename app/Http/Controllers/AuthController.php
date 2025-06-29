@@ -9,6 +9,11 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
+    public function getNotifications(Request $request)
+    {
+        $user = $request->user();
+        return response()->json($user->notifications()->latest()->get());
+    }
     // Inscription
     public function register(Request $request)
     {

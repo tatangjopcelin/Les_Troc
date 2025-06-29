@@ -33,6 +33,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 
     Route::get('/search', [SearchController::class, 'search']);
+    Route::get('/notifications', [AuthController::class, 'getNotifications']);
 
     // Routes pour les groupes
     Route::get('/groups', [GroupController::class, 'index']);
@@ -50,4 +51,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('messages', MessageController::class);
     Route::apiResource('points', PointController::class);
 });
+
+
+
 
