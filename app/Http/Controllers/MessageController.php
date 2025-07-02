@@ -49,8 +49,11 @@ class MessageController extends Controller
         }
 
         $message = Message::create($validated);
+        
+        // Émission de l'événement MessageSent
+        event(new \App\Events\MessageSent($message));
 
-        // 🟨 Envoi de la notification au destinataire
+        // Envoi de la notification au destinataire
     $receiverId = $exchange->user1_id === $userId ? $exchange->user2_id : $exchange->user1_id;
     $receiver = User::find($receiverId);
 

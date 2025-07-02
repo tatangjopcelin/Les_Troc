@@ -69,5 +69,27 @@ class User extends Authenticatable
     public function points() {
         return $this->hasMany(Point::class);
     }
+
+    public function badges()
+    {
+        return $this->belongsToMany(Badge::class, 'badge_user')->withTimestamps();
+    }
+
+    public function exchanges()
+    {
+        return $this->exchanges1->merge($this->exchanges2);
+    }
+
+        public function availabilities()
+    {
+        return $this->hasMany(Availability::class);
+    }
+    
+        public function cv()
+    {
+        return $this->hasMany(CV::class);
+    }
+
+
     
 }

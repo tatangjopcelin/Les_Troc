@@ -10,9 +10,16 @@ use App\Http\Controllers\PointController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\CvController;
+
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [PasswordResetController::class, 'createResetLink']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
     // Routes réservées aux admins (vérification faite dans AdminController)
@@ -34,6 +41,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::get('/search', [SearchController::class, 'search']);
     Route::get('/notifications', [AuthController::class, 'getNotifications']);
+    Route::get('badges/{userId}', [BadgeController::class, 'index']);
 
     // Routes pour les groupes
     Route::get('/groups', [GroupController::class, 'index']);
@@ -50,8 +58,28 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('exchanges', ExchangeController::class);
     Route::apiResource('messages', MessageController::class);
     Route::apiResource('points', PointController::class);
+
+    Route::get('/availabilities', [AvailabilityController::class, 'index']);
+    Route::post('/availabilities', [AvailabilityController::class, 'store']);
+    Route::delete('/availabilities/{id}', [AvailabilityController::class, 'destroy']);
+    Route::put('/availabilities/{id}', [AvailabilityController::class, 'update']);
+
+    Route::get('/cvs', [CvController::class, 'index']);
+    Route::get('/cvs/{id}', [CvController::class, 'show']);
+    Route::post('/cvs', [CvController::class, 'store']);
+    Route::put('/cvs/{id}', [CvController::class, 'update']);
+    Route::delete('/cvs/{id}', [CvController::class, 'destroy']);
+
+
 });
 
+use App\Events\MessageSent;
+
+// Route de test public (accessible sans être connecté)
+Route::get('/send-message', function () {
+    event(new MessageSent('Bonjour à tous !', 'Admin'));
+    return 'Message envoyé';
+});
 
 
 
