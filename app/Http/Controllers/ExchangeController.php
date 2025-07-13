@@ -98,6 +98,39 @@ class ExchangeController extends Controller
         return response()->json($exchange);
     }
 
+
+//     public function update(Request $request, $id)
+// {
+//     $exchange = Exchange::find($id);
+
+//     if (!$exchange) {
+//         return response()->json(['message' => 'Exchange not found'], 404);
+//     }
+
+//     $userId = auth()->id();
+
+//     // 🔒 Vérifie que l'utilisateur est impliqué dans l'échange
+//     if ($exchange->user1_id !== $userId && $exchange->user2_id !== $userId) {
+//         return response()->json(['message' => 'Unauthorized'], 403);
+//     }
+
+//     $validated = $request->validate([
+//         'status' => 'in:en attente,accepté,terminé',
+//     ]);
+
+//     // 🚫 Si l'utilisateur est le demandeur (user1) ET veut accepter lui-même
+//     if ($validated['status'] === 'accepté' && $userId === $exchange->user1_id) {
+//         return response()->json(['message' => 'Seul le destinataire peut accepter la demande.'], 403);
+//     }
+
+//     $exchange->update($validated);
+
+//     return response()->json($exchange);
+// }
+
+
+
+
     // DELETE /api/exchanges/{id}
     public function destroy($id)
     {

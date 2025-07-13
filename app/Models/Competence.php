@@ -12,6 +12,7 @@ class Competence extends Model
 
     protected $fillable = [
         'name',
+        'user_id',
     ];
 
     public function users() {
@@ -19,5 +20,10 @@ class Competence extends Model
                     ->withPivot('type')
                     ->withTimestamps();
     }
+    public function creator()
+{
+    return $this->belongsTo(User::class, 'user_id');
+}
+
     
 }

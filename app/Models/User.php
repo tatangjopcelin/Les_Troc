@@ -85,10 +85,16 @@ class User extends Authenticatable
         return $this->hasMany(Availability::class);
     }
     
-        public function cv()
+        public function cvs()
     {
         return $this->hasMany(CV::class);
     }
+
+        public function competencesCreees()
+    {
+        return $this->hasMany(Competence::class, 'user_id');
+    }
+
 
 
     

@@ -9,9 +9,12 @@ class CompetenceController extends Controller
 {
     // Lister toutes les compétences
     public function index()
-    {
-        return response()->json(Competence::all());
-    }
+{
+    return response()->json(
+        Competence::with('creator:id,name') 
+                   ->get()
+    );
+}
 
     // Créer une nouvelle compétence
     public function store(Request $request)
@@ -22,6 +25,7 @@ class CompetenceController extends Controller
 
         $competence = Competence::create([
             'name' => $request->name,
+            'user_id' => auth()->id(),
         ]);
 
         return response()->json($competence, 201);

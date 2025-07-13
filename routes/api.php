@@ -14,6 +14,9 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CvController;
+use App\Http\Controllers\PdfController;
+use App\Http\Controllers\UserController;
+
 
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -39,7 +42,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::put('/user/competences', [UserCompetenceController::class, 'update']);
 
 
-    Route::get('/search', [SearchController::class, 'search']);
+    
     Route::get('/notifications', [AuthController::class, 'getNotifications']);
     Route::get('badges/{userId}', [BadgeController::class, 'index']);
 
@@ -71,15 +74,21 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::delete('/cvs/{id}', [CvController::class, 'destroy']);
 
 
-});
+    Route::post('/pdf/merge', [PdfController::class, 'merge']);
+    Route::post('/pdf/extract', [PdfController::class, 'extractPage']);
+    Route::post('/pdf/sign', [PdfController::class, 'sign']);
+    Route::delete('/pdf/delete', [PdfController::class, 'delete']);
+    Route::post('/pdf/edit', [PdfController::class, 'edit']);
+    Route::get('/pdf/download/{filename}', [PdfController::class, 'download']);
 
-use App\Events\MessageSent;
 
-// Route de test public (accessible sans être connecté)
-Route::get('/send-message', function () {
-    event(new MessageSent('Bonjour à tous !', 'Admin'));
-    return 'Message envoyé';
+
+
+
 });
+   Route::get('/Allusers/competences', [UserController::class, 'allUsersWithCompetences']);
+   Route::get('/search', [SearchController::class, 'search']);
+
 
 
 
