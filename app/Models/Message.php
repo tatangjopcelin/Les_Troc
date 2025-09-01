@@ -15,6 +15,7 @@ class Message extends Model
         'content',
         'file_path',
     ];
+    
 
     public function exchange() {
         return $this->belongsTo(Exchange::class);

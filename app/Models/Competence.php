@@ -25,5 +25,10 @@ class Competence extends Model
     return $this->belongsTo(User::class, 'user_id');
 }
 
+    public function availabilities()
+{ 
+    return $this->belongsToMany(Availability::class, 'availability_competence')->withTimestamps();
+}
+
     
 }

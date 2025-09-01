@@ -17,13 +17,20 @@ class GroupController extends Controller
 {
 
 
-        public function index()
+    public function index()
     {
-        // Charge tous les groupes avec leurs membres
-        $groups = Group::with('users')->get();
-
+        $user = auth()->user();
+    
+        // Récupère seulement les groupes où il est membre (relation users)
+        $groups = Group::with('users')
+            ->whereHas('users', function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            })
+            ->get();
+    
         return response()->json($groups);
     }
+    
 
         public function show(Group $group)
     {

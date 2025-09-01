@@ -34,6 +34,26 @@ class AuthController extends Controller
         return response()->json(['message' => 'Utilisateur créé avec succès'], 201);
     }
 
+    // Mise à jour du profil (nom et email)
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user(); // Récupère l'utilisateur connecté
+
+        $validated = $request->validate([
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|unique:users,email,' . $user->id, // unique sauf pour l'utilisateur courant
+        ]);
+
+        // On ne met à jour que les champs envoyés (même s'ils sont null)
+        $user->update(array_filter($validated, fn($value) => !is_null($value)));
+
+        return response()->json([
+            'message' => 'Profil mis à jour avec succès',
+            'user' => $user
+        ]);
+    }
+
+
     // Connexion
     public function login(Request $request)
     {

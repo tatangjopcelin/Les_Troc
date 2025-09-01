@@ -34,6 +34,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Authentification
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::put('/update-profile', [AuthController::class, 'updateProfile']);
 
     // Compétences de l'utilisateur
     Route::get('/user/competences', [UserCompetenceController::class, 'index']);
@@ -50,7 +51,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/groups', [GroupController::class, 'index']);
     Route::get('/groups/{group}', [GroupController::class, 'show']);
     Route::post('/groups', [GroupController::class, 'create']);
-    Route::post('/groups/invite/{group}', [GroupController::class, 'inviteUser']);
+    Route::post('/groups/{group}/invite', [GroupController::class, 'inviteUser']);
     Route::post('/groups/remove/{group}', [GroupController::class, 'removeUser']);
     Route::post('/groups/messages/{group}', [GroupController::class, 'sendMessage']);
     Route::get('/groups/messages/{group}', [GroupController::class, 'listMessages']);
@@ -66,6 +67,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/availabilities', [AvailabilityController::class, 'store']);
     Route::delete('/availabilities/{id}', [AvailabilityController::class, 'destroy']);
     Route::put('/availabilities/{id}', [AvailabilityController::class, 'update']);
+    Route::post('/availabilities/{id}/competences', [AvailabilityController::class, 'attachCompetence']);
 
     Route::get('/cvs', [CvController::class, 'index']);
     Route::get('/cvs/{id}', [CvController::class, 'show']);
@@ -81,7 +83,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/pdf/edit', [PdfController::class, 'edit']);
     Route::get('/pdf/download/{filename}', [PdfController::class, 'download']);
 
-
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
 
 
