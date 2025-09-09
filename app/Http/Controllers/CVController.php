@@ -28,33 +28,56 @@ class CvController extends Controller
     // Créer un nouveau CV avec ses relations
     public function store(Request $request)
     {
+        // Validation uniquement des champs du CV, pas de user_id
         $request->validate([
-            'titre' => 'required|string|max:255',
+            'titre' => 'required|string',
             'profil' => 'nullable|string',
             'langues' => 'nullable|string',
             'permis_conduire' => 'nullable|string',
-            'experiences' => 'array',
-            'formations' => 'array',
-            'skills' => 'array',
-            'centre_interets' => 'array',
         ]);
-
-        $cv = Cv::create([
-            'user_id' => Auth::id(),
-            'titre' => $request->titre,
-            'profil' => $request->profil,
-            'langues' => $request->langues,
-            'permis_conduire' => $request->permis_conduire,
-        ]);
-
-        // Créer les relations
-        $cv->experiences()->createMany($request->experiences ?? []);
-        $cv->formations()->createMany($request->formations ?? []);
-        $cv->skills()->createMany($request->skills ?? []);
-        $cv->centresInteret()->createMany($request->centre_interets ?? []);
-
-        return response()->json($cv->load(['experiences', 'formations', 'skills', 'centresInteret']), 201);
+    
+        // Créer le CV pour l'utilisateur connecté
+        $cv = Auth::user()->cvs()->create($request->only(['titre','profil','langues','permis_conduire']));
+    
+        // Expériences
+        if ($request->has('experiences')) {
+            foreach ($request->experiences as $exp) {
+                if (!empty($exp['poste']) && !empty($exp['entreprise'])) {
+                    $cv->experiences()->create($exp);
+                }
+            }
+        }
+    
+        // Formations
+        if ($request->has('formations')) {
+            foreach ($request->formations as $f) {
+                if (!empty($f['diplome']) && !empty($f['etablissement'])) {
+                    $cv->formations()->create($f);
+                }
+            }
+        }
+    
+        // Skills
+        if ($request->has('skills')) {
+            foreach ($request->skills as $s) {
+                if (!empty($s['nom'])) {
+                    $cv->skills()->create($s);
+                }
+            }
+        }
+    
+        // Centres d'intérêt
+        if ($request->has('centresInteret')) {
+            foreach ($request->centresInteret as $ci) {
+                if (!empty($ci['nom'])) {
+                    $cv->centresInteret()->create(['nom' => $ci['nom']]);
+                }
+            }
+        }
+    
+        return response()->json($cv->load(['experiences','formations','skills','centresInteret']), 201);
     }
+    
 
     // Modifier un CV
     public function update(Request $request, $id)
