@@ -15,7 +15,12 @@ class Cv extends Model
         'profil',
         'langues',
         'permis_conduire',
+        'adresse',
+        'telephone',
+        'date_naissance',
+        'etat_civil',
     ];
+    
 
     public function user()
     {

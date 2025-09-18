@@ -95,6 +95,11 @@ class User extends Authenticatable
         return $this->hasMany(Competence::class, 'user_id');
     }
 
+    public function opportunities()
+    {
+        return $this->hasMany(Opportunity::class);
+    }
+
 
 
     

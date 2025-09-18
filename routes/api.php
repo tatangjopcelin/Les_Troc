@@ -16,6 +16,7 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CvController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\OpportunityController;
 
 
 
@@ -85,11 +86,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
+    Route::post('/opportunities', [OpportunityController::class, 'store']);
+    Route::put('/opportunities/{opportunity}', [OpportunityController::class, 'update']);
+    Route::delete('/opportunities/{opportunity}', [OpportunityController::class, 'destroy']);
+    Route::get('/opportunities/my', [OpportunityController::class, 'myOpportunities']);
+
 
 
 });
    Route::get('/Allusers/competences', [UserController::class, 'allUsersWithCompetences']);
    Route::get('/search', [SearchController::class, 'search']);
+   Route::get('/opportunities', [OpportunityController::class, 'index']);
+   Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show']);
 
 
 

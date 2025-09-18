@@ -38,42 +38,63 @@ class PdfController extends Controller
 
     // ✅ Modifier un PDF : ajouter du texte personnalisé
     public function edit(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|file|mimes:pdf',
-            'text' => 'required|string',
-            'x' => 'nullable|numeric',
-            'y' => 'nullable|numeric',
-        ]);
+{
+    $request->validate([
+        'file' => 'required|file|mimes:pdf',
+        'items' => 'required|string', // JSON string
+    ]);
 
-        // 🔄 Conversion pour éviter les erreurs de compression FPDI
-        $originalPath = $request->file('file')->getPathname();
-        $pdfPath = $this->convertToCompatiblePdf($originalPath);
+    $items = json_decode($request->items, true);
 
-        $pdf = new Fpdi();
-        $pageCount = $pdf->setSourceFile($pdfPath);
+    $pdf = new \setasign\Fpdi\Fpdi();
+    $pageCount = $pdf->setSourceFile($request->file('file')->getPathname());
 
-        $x = $request->input('x', 20);
-        $y = $request->input('y', 20);
+    for ($i = 1; $i <= $pageCount; $i++) {
+        $tplIdx = $pdf->importPage($i);
+        $size = $pdf->getTemplateSize($tplIdx);
 
-        for ($i = 1; $i <= $pageCount; $i++) {
-            $tplIdx = $pdf->importPage($i);
-            $size = $pdf->getTemplateSize($tplIdx);
+        $pdf->addPage($size['orientation'], [$size['width'], $size['height']]);
+        $pdf->useTemplate($tplIdx);
 
-            $pdf->addPage($size['orientation'], [$size['width'], $size['height']]);
-            $pdf->useTemplate($tplIdx);
-
-            $pdf->SetFont('Helvetica', '', 12);
-            $pdf->SetTextColor(0, 0, 255);
-            $pdf->SetXY($x, $y);
-            $pdf->Write(10, $request->text);
+        foreach ($items as $item) {
+            if (!isset($item['page']) || $item['page'] == $i) {
+                // Vérifie si width/height sont envoyés (dimensions du canvas côté front)
+                if (isset($item['width']) && isset($item['height'])) {
+                    // Conversion pixels → mm
+                    $xRatio = $size['width'] / $item['width'];
+                    $yRatio = $size['height'] / $item['height'];
+        
+                    $x = $item['x'] * $xRatio;
+                    $y = $size['height'] - ($item['y'] * $yRatio); // inversion Y
+                } else {
+                    // fallback si pas de width/height
+                    $x = $item['x'];
+                    $y = $item['y'];
+                }
+        
+                // Police et couleur
+                $fontSize = $item['size'] ?? 12;
+                $pdf->SetFont('Helvetica', '', $fontSize);
+                $color = $item['color'] ?? [0, 0, 0];
+                $pdf->SetTextColor($color[0], $color[1], $color[2]);
+        
+                // Ajustement Y pour que le texte colle à la position cliquée
+                $y = $y - ($fontSize / 2.5);
+        
+                // Écriture précise du texte
+                $pdf->Text($x, $y, $item['text']);
+            }
         }
-
-        $outputPath = storage_path("app/public/edited.pdf");
-        $pdf->Output($outputPath, 'F');
-
-        return response()->download($outputPath);
+        
     }
+
+    $outputPath = storage_path("app/public/edited.pdf");
+    $pdf->Output($outputPath, 'F');
+
+    return response()->download($outputPath);
+}
+
+
 
     // ✅ Fusionner plusieurs fichiers PDF
     public function merge(Request $request)
