@@ -100,6 +100,7 @@ class User extends Authenticatable
         return $this->hasMany(Opportunity::class);
     }
 
+<<<<<<< HEAD
     public function articles()
     {
         return $this->hasMany(Article::class);
@@ -111,6 +112,8 @@ class User extends Authenticatable
     }
 
 
+=======
+>>>>>>> 9910cd15bd00d4c0ee48152493c2d982ab08468f
 
 
     

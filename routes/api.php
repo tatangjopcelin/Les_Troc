@@ -17,10 +17,13 @@ use App\Http\Controllers\CvController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\OpportunityController;
+<<<<<<< HEAD
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\HousingController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LetterTemplateController;
+=======
+>>>>>>> 9910cd15bd00d4c0ee48152493c2d982ab08468f
 
 
 
@@ -94,6 +97,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::put('/opportunities/{opportunity}', [OpportunityController::class, 'update']);
     Route::delete('/opportunities/{opportunity}', [OpportunityController::class, 'destroy']);
     Route::get('/opportunities/my', [OpportunityController::class, 'myOpportunities']);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 9910cd15bd00d4c0ee48152493c2d982ab08468f
 
     Route::post('articles', [ArticleController::class, 'store']);  
     Route::get('articles/{id}', [ArticleController::class, 'show']); 
@@ -132,10 +139,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
    Route::get('/search', [SearchController::class, 'search']);
    Route::get('/opportunities', [OpportunityController::class, 'index']);
    Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show']);
+<<<<<<< HEAD
    Route::get('articles', [ArticleController::class, 'index']);
    Route::get('/housings', [HousingController::class, 'index']);
 
    
+=======
+
+>>>>>>> 9910cd15bd00d4c0ee48152493c2d982ab08468f
 
 
 
