@@ -50,7 +50,7 @@ class MessageController extends Controller
 
         $message = Message::create($validated);
         
-        // Émission de l'événement MessageSent
+        
         event(new \App\Events\MessageSent($message));
 
         // Envoi de la notification au destinataire

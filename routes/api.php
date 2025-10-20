@@ -16,6 +16,11 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CvController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\OpportunityController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\HousingController;
+use App\Http\Controllers\LetterController;
+use App\Http\Controllers\LetterTemplateController;
 
 
 
@@ -85,12 +90,52 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
+    Route::post('/opportunities', [OpportunityController::class, 'store']);
+    Route::put('/opportunities/{opportunity}', [OpportunityController::class, 'update']);
+    Route::delete('/opportunities/{opportunity}', [OpportunityController::class, 'destroy']);
+    Route::get('/opportunities/my', [OpportunityController::class, 'myOpportunities']);
 
+    Route::post('articles', [ArticleController::class, 'store']);  
+    Route::get('articles/{id}', [ArticleController::class, 'show']); 
+    Route::put('articles/{id}', [ArticleController::class, 'update']); 
+    Route::delete('articles/{id}', [ArticleController::class, 'destroy']); 
+    Route::get('articlese', [ArticleController::class, 'myArticles']);
+
+
+           // liste tous les logements
+     Route::get('/housings/{id}', [HousingController::class, 'show']); // voir un logement
+     Route::post('/housings', [HousingController::class, 'store']);    // créer un logement
+     Route::put('/housings/{id}', [HousingController::class, 'update']); // modifier
+     Route::delete('/housings/{id}', [HousingController::class, 'destroy']); // supprimer
+
+     Route::get('/my-housings', [HousingController::class, 'myHousings']); // logements du user
+
+      // Lettres de motivation (perso)
+    Route::get('/letters', [LetterController::class, 'index']);
+    Route::post('/letters', [LetterController::class, 'store']);
+    Route::get('/letters/{id}', [LetterController::class, 'show']);
+    Route::put('/letters/{id}', [LetterController::class, 'update']);
+    Route::delete('/letters/{id}', [LetterController::class, 'destroy']);
+
+    // Modèles de lettres
+    Route::get('/letter-templates', [LetterTemplateController::class, 'index']);
+    Route::get('/letter-templates/{id}', [LetterTemplateController::class, 'show']);
+    Route::post('/letter-templates', [LetterTemplateController::class, 'store']);   // admin only
+    Route::put('/letter-templates/{id}', [LetterTemplateController::class, 'update']); // admin only
+    Route::delete('/letter-templates/{id}', [LetterTemplateController::class, 'destroy']); // admin only
+
+
+     
 
 });
    Route::get('/Allusers/competences', [UserController::class, 'allUsersWithCompetences']);
    Route::get('/search', [SearchController::class, 'search']);
+   Route::get('/opportunities', [OpportunityController::class, 'index']);
+   Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show']);
+   Route::get('articles', [ArticleController::class, 'index']);
+   Route::get('/housings', [HousingController::class, 'index']);
 
+   
 
 
 
